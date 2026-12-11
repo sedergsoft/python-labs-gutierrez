@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Журнал прогонов</title>
+</head>
+<body>
+  <h1>Журнал: {{ rig }}</h1>
+  <p>Стенды: {{ rigs | join(', ') }}, записей: {{ total }}</p>
+  <table border="1">
+    <tr>
+      <th>run_id</th><th>стенд</th><th>режим</th>
+      <th>t, °C</th><th>задержка</th><th>качество</th>
+    </tr>
+    {% for row in rows %}
+    <tr>
+      <td>{{ row.run_id }}</td>
+      <td>{{ row.rig }}</td>
+      <td>{{ row.mode }}</td>
+      <td>{{ row.temperature_c | round(1) }}</td>
+      <td>{{ row.latency_ms | round(2) }}</td>
+      <td>{{ row.quality | round(2) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% if rows %}
+  <p>Худший прогон: {{ rows[0].run_id }}</p>
+  {% else %}
+  <p>Выборка пуста</p>
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,164 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Сервис журнала прогонов",
+    "version": "1.0"
+  },
+  "paths": {
+    "/api/runs": {
+      "get": {
+        "summary": "список худших прогонов",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "rig",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "A",
+                "B",
+                "C"
+              ]
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "baseline",
+                "tuning",
+                "stress"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          },
+          "400": {
+            "description": "фильтры"
+          }
+        }
+      },
+      "post": {
+        "summary": "создать черновик прогона",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredictIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "created"
+          },
+          "400": {
+            "description": "тело"
+          },
+          "415": {
+            "description": "формат"
+          }
+        }
+      }
+    },
+    "/api/runs/{run_id}": {
+      "get": {
+        "summary": "один прогон",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          },
+          "404": {
+            "description": "нет ресурса"
+          }
+        }
+      }
+    },
+    "/api/predict": {
+      "post": {
+        "summary": "предсказание качества",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredictIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ok"
+          },
+          "400": {
+            "description": "тело"
+          },
+          "415": {
+            "description": "формат"
+          }
+        }
+      }
+    },
+    "/api/summary": {
+      "get": {
+        "summary": "сводка по стендам",
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PredictIn": {
+        "type": "object",
+        "required": [
+          "temperature_c",
+          "latency_ms"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "temperature_c": {
+            "type": "number",
+            "minimum": 40.0,
+            "maximum": 100.0
+          },
+          "latency_ms": {
+            "type": "number",
+            "minimum": 1.0,
+            "maximum": 200.0
+          }
+        }
+      }
+    }
+  }
+}
